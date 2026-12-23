@@ -1,0 +1,24 @@
+Preparation des donnees ONISR
+
+atm_non_renseignee_2019: 1
+atm_non_renseignee_2020: 12
+atm_non_renseignee_2021: 8
+caract_2019_entete: Num_Acc,jour,mois,an,hrmn,lum,dep,com,agg,int,atm,col,adr,lat,long
+caract_2019_ligne_vide: 1
+caract_2019_lignes_conservees: 58840
+caract_2020_entete: Num_Acc,jour,mois,an,hrmn,lum,dep,com,agg,int,atm,col,adr,lat,long
+caract_2020_ligne_vide: 1
+caract_2020_lignes_conservees: 47744
+caract_2021_entete: Num_Acc,jour,mois,an,hrmn,lum,dep,com,agg,int,atm,col,adr,lat,long
+caract_2021_ligne_vide: 1
+caract_2021_lignes_conservees: 56518
+gravite_non_renseignee_2021: 60
+lum_non_renseignee_2020: 5
+usagers_2019_entete: Num_Acc,id_vehicule,num_veh,place,catu,grav,sexe,an_nais,trajet,secu1,secu2,secu3,locp,actp,etatp
+usagers_2019_ligne_vide: 1
+usagers_2019_lignes_conservees: 132977
+usagers_2020_entete: Num_Acc,id_vehicule,num_veh,place,catu,grav,sexe,an_nais,trajet,secu1,secu2,secu3,locp,actp,etatp
+usagers_2020_lignes_conservees: 105295
+usagers_2021_entete: Num_Acc,id_usager,id_vehicule,num_veh,place,catu,grav,sexe,an_nais,trajet,secu1,secu2,secu3,locp,actp,etatp
+usagers_2021_ligne_vide: 1
+usagers_2021_lignes_conservees: 129248
