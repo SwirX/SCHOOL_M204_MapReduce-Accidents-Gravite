@@ -1,0 +1,18 @@
+# Agent / travail interne
+PLAN.md
+AGENTS.md
+
+# Python
+__pycache__/
+*.pyc
+
+# Données volumineuses : seul un échantillon est committé (voir README)
+data/brut/
+data/propres/
+
+# Journaux d'exécution
+*.log
+logs/
+
+# Réspect du guide du module : rien de système
+.DS_Store
