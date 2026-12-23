@@ -1,0 +1,82 @@
+name: hadoop
+
+# Réglages communs à toutes les machines du cluster
+x-commun: &commun
+  image: mon-hadoop:3.5.0
+  platform: linux/amd64
+
+services:
+  # Maître du stockage (HDFS)
+  namenode:
+    <<: *commun
+    build: .
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      ENSURE_NAMENODE_DIR: /data/namenode
+      HADOOP_HEAPSIZE_MAX: 512m
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - namenode-data:/data
+      - ./projets:/projets
+      # Données locales (scripts/01_telecharger.sh) visibles dans le conteneur
+      - ./data:/donnees
+
+  # Maître des calculs (YARN)
+  resourcemanager:
+    <<: *commun
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    ports:
+      - "127.0.0.1:8088:8088"
+    depends_on:
+      - namenode
+
+  # Historique des jobs terminés
+  historyserver:
+    <<: *commun
+    hostname: historyserver
+    command: ["mapred", "historyserver"]
+    environment:
+      WAITFOR: namenode:8020
+      HADOOP_HEAPSIZE_MAX: 512m
+    ports:
+      - "127.0.0.1:19888:19888"
+    depends_on:
+      - namenode
+
+  # Ouvrier 1 : stocke (DataNode) et calcule (NodeManager)
+  worker1:
+    <<: *commun
+    hostname: worker1
+    command: ["bash", "-c", "hdfs datanode & exec yarn nodemanager"]
+    environment:
+      WAITFOR: namenode:8020
+      HADOOP_HEAPSIZE_MAX: 512m
+    volumes:
+      - worker1-data:/data
+    depends_on:
+      - namenode
+      - resourcemanager
+
+  # Ouvrier 2 : identique
+  worker2:
+    <<: *commun
+    hostname: worker2
+    command: ["bash", "-c", "hdfs datanode & exec yarn nodemanager"]
+    environment:
+      WAITFOR: namenode:8020
+      HADOOP_HEAPSIZE_MAX: 512m
+    volumes:
+      - worker2-data:/data
+    depends_on:
+      - namenode
+      - resourcemanager
+
+volumes:
+  namenode-data:
+  worker1-data:
+  worker2-data:
