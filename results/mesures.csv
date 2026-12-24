@@ -1,0 +1,11 @@
+job,taille,combiner,secondes,map_input_records,map_output_records,combine_input_records,reduce_input_records,reduce_shuffle_bytes
+job1_jointure,10pct,oui,15.9,52460,52454,0,52454,1485076
+job2_lum_agg,10pct,oui,16.9,36304,36296,36296,20,300
+job3_atm,10pct,oui,16.0,36304,36296,36296,18,231
+job1_jointure,50pct,oui,17.0,265650,265644,0,265644,7519175
+job2_lum_agg,50pct,oui,18.0,183958,183929,183929,21,341
+job3_atm,50pct,oui,16.9,183958,183929,183929,20,274
+job1_jointure,plein,oui,19.1,530628,530622,0,530622,15018514
+job2_lum_agg,plein,oui,18.1,367520,367460,367460,22,363
+job3_atm,plein,oui,19.0,367520,367460,367460,20,286
+job2_lum_agg,10pct,non,13.9,36304,36296,0,36296,362984
