@@ -1,0 +1,8 @@
+étape,secondes
+creation_base_sqlite,0.02
+accidents_sqlite,16150
+usagers_sqlite,36304
+index_sqlite,0.01
+jointure_sqlite_indexee,0.02
+lignes_sqlite,36304
+job1_mapreduce,15.9
