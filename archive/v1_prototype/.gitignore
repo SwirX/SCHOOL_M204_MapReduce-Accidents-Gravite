@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Données brutes volumineuses et résultats générés
+data/brut/
+data/echantillon/*.tmp
+resultats/*.tsv
+resultats/*.log
+resultats/hadoop/
+
+# Hadoop et journaux
+logs/
+*.log
+*.out
+
+# Éditeurs et système
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
