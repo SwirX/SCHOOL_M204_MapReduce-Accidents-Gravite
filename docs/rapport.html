@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Mini-projet MapReduce : gravité des accidents de la route</title><style>
+@page { size: A4; margin: 18mm 16mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Carlito", "DejaVu Sans", sans-serif;
+  font-size: 10.6pt; line-height: 1.5; color: #14202f;
+  max-width: 100%; margin: 0;
+}
+h1 { font-size: 21pt; color: #123a63; margin: 0 0 4mm; line-height: 1.2; }
+h2 { font-size: 14.5pt; color: #123a63; margin: 7mm 0 2.5mm;
+     border-bottom: 1.6px solid #123a63; padding-bottom: 1.5mm; }
+h3 { font-size: 11.6pt; color: #1d4f85; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 2.6mm; text-align: justify; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1.2mm; }
+strong { color: #0d2c4d; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9.2pt;
+       background: #eef2f7; padding: 0.4mm 1.2mm; border-radius: 2px; }
+pre { background: #f5f7fa; border: 1px solid #d8e0ea; border-left: 3px solid #1d4f85;
+      padding: 2.5mm 3mm; margin: 0 0 3.5mm; overflow-x: auto;
+      page-break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 8.6pt; line-height: 1.42; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm;
+        font-size: 9.4pt; page-break-inside: avoid; }
+th { background: #123a63; color: #fff; text-align: left; padding: 1.8mm 2.2mm; }
+td { border-bottom: 1px solid #d8e0ea; padding: 1.6mm 2.2mm; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f8fb; }
+img { max-width: 100%; height: auto; display: block; margin: 2mm auto 4mm;
+      page-break-inside: avoid; }
+hr { border: none; border-top: 1px solid #c9d4e0; margin: 5mm 0; }
+a { color: #1d4f85; }
+p:first-of-type strong { font-size: 10pt; }
+.couverture { border-bottom: 2.5px solid #123a63; padding-bottom: 4mm; margin-bottom: 5mm; }
+</style></head><body><h1 class="couverture">Mini-projet MapReduce : gravité des accidents de la route</h1>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><strong>Filière</strong></td><td>Intelligence Artificielle, Option Big Data</td></tr><tr><td><strong>Module</strong></td><td>M204 Algorithmes distribués (OFPPT / CMC-RSK)</td></tr><tr><td><strong>Sujet</strong></td><td>Sujet 3, groupe 3</td></tr><tr><td><strong>Réalisé par</strong></td><td>Mohammed Mehdi Beniich, Mohammed Abdlkodoss Sabouh, Wiame Habach, Nouaman Oubah, Ali Bouyakhsass</td></tr><tr><td><strong>Date</strong></td><td>24/12/2026</td></tr><tr><td><strong>Environnement</strong></td><td>Linux, Docker, Hadoop 3.5.0 (5 conteneurs : namenode, 2 ouvriers, resourcemanager, historyserver), Python 3.12, Hadoop Streaming</td></tr></tbody></table>
+<hr>
+<h2>Partie 1 : Histoire et problématique</h2>
+<h3>Quel problème Google cherchait-il à résoudre au début des années 2000 ?</h3>
+<p>Google indexait le web entier : des milliards de pages réparties sur des dizaines de milliers de serveurs. À cette échelle, deux problèmes se posent en même temps. D'abord la capacité : une seule machine ne contient ni le web, ni la mémoire pour le traiter. Ensuite la fiabilité : sur un parc de machines ordinaires, une machine tombe en panne régulièrement, donc un programme qui s'arrête à la première panne ne finit jamais. Google cherchait à écrire une seule fois un traitement, à le faire tourner sur le parc entier, et à ce qu'il termine malgré les pannes.</p>
+<h3>Quels sont les liens entre GFS, MapReduce, HDFS et Hadoop ?</h3>
+<p>GFS et MapReduce sont deux systèmes internes de Google, publiés en 2003 et 2004. Hadoop reprend exactement ces deux idées en les rendant libres. HDFS est l'implémentation libre de GFS, MapReduce est le modèle de calcul hérité du papier Google, et Hadoop regroupe les deux avec un planificateur de tâches.</p>
+<p><img src="../results/graphes/chronologie.png" alt="Chronologie du GFS à notre cluster"></p>
+<table><thead><tr><th>Étape</th><th>Année</th><th>Ce qui apporte</th></tr></thead><tbody><tr><td>Google File System</td><td>2003</td><td>Le stockage en blocs répliqués sur des machines ordinaires</td></tr><tr><td>MapReduce (Google)</td><td>2004</td><td>Le modèle map, tri, reduce écrit une seule fois</td></tr><tr><td>Hadoop (HDFS et YARN)</td><td>2005 à 2006</td><td>L'implémentation libre, reprise par Doug Cutting pour Nutch puis industrialisée par Yahoo!</td></tr><tr><td>Notre mini-projet</td><td>2026</td><td>Un cluster de 3 nœuds, 3 jobs, les données ONISR</td></tr></tbody></table>
+<p>HDFS apporte le stockage, YARN (2012) apporte l'ordonnancement des tâches. Notre cluster tourne sous Hadoop 3.5.0.</p>
+<h3>Pourquoi une seule machine, même puissante, ne suffit-elle pas toujours ?</h3>
+<p>Trois raisons. La capacité d'abord : une machine a un nombre limité de disques et de Go de mémoire, et ajouter des disques ne donne pas une bande passante illimitée. La fiabilité ensuite : le temps moyen entre pannes d'une machine se compte en mois ou en années, sur 1 000 machines une panne arrive tous les jours, donc le logiciel doit la prévoir. Le coût enfin : une machine standard coûte bien moins cher qu'un serveur unique très puissant, et on achète du parallélisme plutôt que de la puissance unitaire.</p>
+<h3>Qu'est-ce que MapReduce prend en charge à la place du programmeur ?</h3>
+<p>MapReduce découpe les fichiers en blocs, décide quel bloc est lu par quelle machine (en favorisant les données déjà présentes), lance les mappers et les reducers en parallèle, trie les paires par clé, les transfère sur le réseau, répartit les clés entre les reducers, relance les tâches qui échouent et récupère les résultats partiels. Le programmeur ne fournit que deux fonctions : <code>map()</code> et <code>reduce()</code>. Tout le reste est fait par le framework.</p>
+<hr>
+<h2>Partie 2 : Comment ça marche</h2>
+<h3>Le schéma complet d'un job</h3>
+<p><img src="../results/graphes/schema_pipeline.png" alt="Les 7 étapes d&#x27;un job"></p>
+<p>Le découpage (split) découpe chaque fichier en blocs de 128 Mo par défaut. Le map transforme chaque ligne en une paire (clé, valeur). Le combiner, s'il existe, regroupe les paires sur la machine du mapper avant l'envoi. Le partitioner calcule <code>hash(clé) % nombre_de_reducers</code> pour décider quel reducer recevra la clé. Le shuffle &amp; sort trie toutes les paires par clé à travers le réseau. Le reducer reçoit un groupe de clé complet et écrit le résultat dans HDFS.</p>
+<p>Le job 1 ne peut pas utiliser de combiner : il faut transmettre toutes les lignes d'un même accident, on ne peut pas les additionner. Les jobs 2 et 3, eux, additionnent, donc le combiner s'applique.</p>
+<h3>La trace à la main sur nos données</h3>
+<p>Nous suivons 4 accidents et leurs 8 usagers, extraits de <code>data/propres/10pct</code>. L'entrée fait donc 12 lignes, en-têtes compris.</p>
+<p><strong>Étape 1 : découpage.</strong> Chaque mapper lit un bloc entier. L'en-tête n'est présent que dans le premier bloc, les autres mappers ne le voient pas, aussi notre mapper saute explicitement les lignes qui commencent par <code>Num_Acc;</code>.</p>
+<pre><code>Num_Acc;lum;atm;agg
+201900000015;1;1;2
+201900000034;5;1;2
+201900000041;5;2;2
+201900000075;3;1;1
+Num_Acc;grav
+201900000015;4
+201900000015;1
+201900000034;1
+201900000034;4
+201900000041;4
+201900000041;1
+201900000075;3
+201900000075;4</code></pre>
+<p><strong>Étape 2 : map du job 1.</strong> Chaque ligne devient une paire dont la clé est <code>Num_Acc</code>. Le mapper ne joint encore rien, il ajoute seulement une étiquette d'origine.</p>
+<pre><code>201900000015	caracteristiques	1	1	2
+201900000034	caracteristiques	5	1	2
+201900000041	caracteristiques	5	2	2
+201900000075	caracteristiques	3	1	1
+201900000015	usager	4
+201900000015	usager	1
+201900000034	usager	1
+201900000034	usager	4
+201900000041	usager	4
+201900000041	usager	1
+201900000075	usager	3
+201900000075	usager	4</code></pre>
+<p><strong>Étape 3 : shuffle &amp; sort.</strong> Toutes les paires sont triées par clé, les éléments d'un même accident deviennent contigus.</p>
+<pre><code>201900000015	caracteristiques	1	1	2
+201900000015	usager	1
+201900000015	usager	4
+201900000034	caracteristiques	5	1	2
+201900000034	usager	1
+201900000034	usager	4
+201900000041	caracteristiques	5	2	2
+201900000041	usager	4
+201900000041	usager	1
+201900000075	caracteristiques	3	1	1
+201900000075	usager	3
+201900000075	usager	4</code></pre>
+<p><strong>Étape 4 : reduce du job 1.</strong> Le reducer accumule la ligne caractéristiques et les lignes usagers du groupe, puis écrit une ligne jointe par usager au format <code>Num_Acc ; lum ; agg ; atm ; grav</code>.</p>
+<pre><code>201900000015	1	2	1	1
+201900000015	1	2	1	4
+201900000034	5	2	1	1
+201900000034	5	2	1	4
+201900000041	5	2	2	1
+201900000041	5	2	2	4
+201900000075	3	1	1	3
+201900000075	3	1	1	4</code></pre>
+<p><strong>Étape 5 : map du job 2.</strong> La clé devient le couple <code>lum-agg</code>, la valeur contient deux compteurs : 1 si l'usager est gravement touché (tué ou blessé hospitalisé), 1 s'il a une gravité connue.</p>
+<pre><code>1-2	0	1
+1-2	0	1
+5-2	0	1
+5-2	0	1
+5-2	0	1
+5-2	0	1
+3-1	1	1
+3-1	0	1</code></pre>
+<p><strong>Étape 6 : combiner.</strong> Sur l'ouvrier, les paires de même clé sont déjà additionnées. Le réseau ne transporte plus que les totaux partiels.</p>
+<pre><code>1-2	0	2
+3-1	1	2
+5-2	0	4</code></pre>
+<p><strong>Étape 7 : reduce du job 2.</strong> Le reducer additionne les totaux de tous les mappers et calcule le taux une seule fois, à la fin.</p>
+<pre><code>1-2	2	0	0.00
+3-1	2	1	50.00
+5-2	4	0	0.00</code></pre>
+<p>La trace complète, générée par <code>scripts/07_trace.py</code>, est dans <code>results/trace.md</code>.</p>
+<h3>Que se passe-t-il si une machine tombe en panne pendant l'exécution ?</h3>
+<p>En théorie, HDFS conserve chaque bloc sur plusieurs nœuds (<code>dfs.replication = 2</code> chez nous) et le namenode surveille les cœurs de battement (heartbeat) des ouvriers. Quand un ouvrier cesse de répondre, le namenode le déclare mort, relance les tâches qui tournaient sur lui sur un autre nœud, et recrée les blocs manquants sur un autre disque. Le job reprend, seule la tâche en cours est refaite.</p>
+<p>Nous l'avons vérifié concrètement en arrêtant <code>worker1</code> (qui porte à la fois le DataNode et le NodeManager) pendant que le cluster tournait. Le détail complet est dans <code>results/panne.txt</code>.</p>
+<table><thead><tr><th>Moment</th><th>Observation</th></tr></thead><tbody><tr><td>Arrêt du conteneur <code>worker1</code></td><td>Exit 143 (SIGTERM), 1 seul ouvrier en vie</td></tr><tr><td>Détection par le namenode</td><td><strong>639 s</strong> après l'arrêt réel du conteneur</td></tr><tr><td>État HDFS après détection</td><td><code>Live datanodes (1)</code>, filesystem <code>HEALTHY</code>, bloc toujours lisible</td></tr><tr><td>5 lectures après détection</td><td>5 sur 5 correctes, md5 identique au fichier d'origine</td></tr><tr><td>Job complet avec 1 seul ouvrier</td><td><strong>18 s</strong> contre 19,1 s avec 2 ouvriers, <strong>367 520 lignes</strong> produites</td></tr><tr><td>Remise en service</td><td>2 datanodes de retour en 18 s, 5 lectures sur 5 correctes</td></tr></tbody></table>
+<p>Trois enseignements.</p>
+<p>D'abord, la détection n'est pas immédiate : le namenode attend l'expiration des heartbeats, environ 10 minutes avec la configuration par défaut (<code>dfs.heartbeat.interval = 3 s</code>, expiration à 600 s). Pendant ces 639 s, le job continue et se termine, mais Hadoop croit encore que le nœud mort est vivant.</p>
+<p>Ensuite, c'est précisément dans cette fenêtre que nous avons observé un problème : entre l'arrêt du conteneur et la détection, <code>hdfs dfs -cat</code> a renvoyé des contenus variables pour le même fichier. Sur 5 lectures consécutives, 2 ont donné 133 012 lignes au lieu de 132 978 avec un md5 différent, et sans aucun message d'erreur sur stderr. Après la détection, 5 lectures sur 5 sont correctes, et 5 sur 5 aussi après remise en service. Nous n'avons pas identifié la cause avec certitude ; notre hypothèse est un défaut de bascule vers la copie restante quand le nœud mort n'est pas encore déclaré tel par le namenode. À noter que ce test tourne sous Docker, il faudrait le refaire sur un cluster physique pour généraliser.</p>
+<p>Enfin, la perte d'un ouvrier n'a quasiment pas coûté en temps : 18 s contre 19,1 s. C'est la démonstration la plus directe de ce que MapReduce apporte : le même code tourne, les données restent lisibles, et personne n'a eu à réécrire quoi que ce soit.</p>
+<h3>À quoi sert le combiner, et dans quel cas donne-t-il un résultat faux ?</h3>
+<p>Le combiner exécute une partie du reduce sur la machine du mapper, avant que les paires ne traversent le réseau. Il ne change jamais le résultat final, il ne fait que réduire le volume à transférer.</p>
+<p>C'est mesuré sur le job 2 à 10 % :</p>
+<table><thead><tr><th>Job 2, 10 %</th><th>Enregistrements reçus par le reducer</th><th>Octets de shuffle</th></tr></thead><tbody><tr><td>Sans combiner</td><td>36 296</td><td>362 984</td></tr><tr><td>Avec combiner</td><td>20</td><td>300</td></tr></tbody></table>
+<p>Le volume tombe d'un facteur 1 210. Le résultat reste exact parce que la somme de sommes partielles est une somme : l'addition est associative et commutative, donc on peut regrouper dans n'importe quel ordre.</p>
+<p>Le combiner donne un résultat faux dès que l'opération n'est pas de cette nature : la moyenne (moyenne de moyennes n'est pas la moyenne), la médiane, le premier ou le dernier enregistré selon l'ordre de lecture, ou un compteur qui compte des éléments uniques (il faudrait transmettre l'ensemble des clés vues). Dans ces cas-là, il faut émettre des suffisants complets, par exemple la somme et le nombre d'éléments pour la moyenne, et diviser dans le reducer.</p>
+<hr>
+<h2>Partie 3 : Limites de MapReduce</h2>
+<h3>Limite 1 : la lourdeur des jointures (mesurée)</h3>
+<p>C'est la limite prioritaire de notre sujet. Le job 1 est une jointure reduce-side : pour joindre deux fichiers, il faut envoyer les deux fichiers entiers sur le réseau, les trier par <code>Num_Acc</code>, puis les réunir.</p>
+<p>Mesures sur le jeu complet (163 102 accidents, 367 520 usagers) :</p>
+<table><thead><tr><th>Approche</th><th>Temps</th><th>Sortie</th></tr></thead><tbody><tr><td>MapReduce, jointure reduce-side</td><td>19,1 s</td><td>367 520 lignes</td></tr><tr><td>MapReduce, jointure map-side</td><td>10,85 s</td><td>367 520 lignes</td></tr><tr><td>SQLite, jointure indexée</td><td>0,17 s</td><td>367 520 lignes</td></tr></tbody></table>
+<p>Les trois sorties sont identiques ligne à ligne, vérifié par tri et comparaison.</p>
+<p>Le job 1 reduce-side transfère 530 622 paires et 15 018 514 octets pendant le shuffle. SQLite, lui, construit un index B-tree sur <code>Num_Acc</code> (0,07 s) puis y accède en <code>O(log n)</code> : chaque ligne usager va chercher sa ligne caractéristiques sans rien déplacer. Le facteur d'écart vient de là, et non d'une différence d'algorithme de jointure, qui est la même hash join.</p>
+<p>À noter que les 19,1 s comprennent environ 14 s d'amorçage JVM, de planification YARN et de démarrage des conteneurs de tâches. La part réellement utile est faible à cette échelle.</p>
+<p>Solutions plus adaptées : une base SQL pour les données qui tiennent sur un disque, un broadcast join (notre extension map-side, mesurée à 10,85 s) quand la petite table tient en mémoire, ou Spark qui choisit automatiquement entre broadcast join et shuffle join.</p>
+<h3>Limite 2 : chaque étape est écrite sur disque puis relue</h3>
+<p>Entre deux jobs, le résultat complet est écrit dans HDFS puis relu intégralement par le job suivant. Notre chaîne de 3 jobs écrit et relit donc les données trois fois : le job 1 produit 367 520 lignes (15 Mo de shuffle), le job 2 relit ces 367 520 lignes, le job 3 les relit aussi. Chaque étape intermédiaire du schéma (map, combine, partition, shuffle, reduce) se termine par une écriture sur disque.</p>
+<p>C'est le fonctionnement même de MapReduce : la matérialisation garantit qu'on peut relancer n'importe quelle étape, mais elle coûte des allers-retours disque.</p>
+<p>Solution plus adaptée : Spark garde les RDD en mémoire et fusionne les étapes (évaluation paresseuse) au lieu de les matérialiser une à une. Flink travaille en flux et ne réécrit que si nécessaire. Une base SQL ne matérialise rien du tout, elle exécute un plan d'exécution.</p>
+<h3>Limite 3 : le temps ne monte pas avec les données, le coût fixe domine (mesurée)</h3>
+<p>C'est la limite que nous avons observée directement dans les mesures.</p>
+<table><thead><tr><th>Taille</th><th>Accidents</th><th>Temps job 1</th></tr></thead><tbody><tr><td>10 %</td><td>16 150</td><td>15,9 s</td></tr><tr><td>50 %</td><td>81 686</td><td>17,0 s</td></tr><tr><td>100 %</td><td>163 102</td><td>19,1 s</td></tr></tbody></table>
+<p>Un facteur 10 de données ne fait passer le temps que de 15,9 s à 19,1 s, soit 3,2 s de plus. La part fixe (démarrage de la JVM, demande de conteneurs à YARN, planification, récupération des entrées) représente environ 14 s quel que soit le volume. Le temps réellement proportionnel aux données est de l'ordre de 5 s.</p>
+<p>Conséquence : sur un petit jeu, MapReduce coûte plus qu'il ne rapporte. SQLite fait la même jointure en 0,17 s sur la même machine.</p>
+<p>Solution plus adaptée : Spark, dont l'amorçage est bien plus court et qui garde les données en mémoire, pour des volumes moyens. Pour un fichier de quelques mégaoctets, un simple script Python ou une requête SQL reste le bon choix.</p>
+<h3>Votre problème méritait-il vraiment MapReduce ?</h3>
+<p>Honnêtement : non, à notre échelle. Nos 367 520 usagers tiennent en 8,3 Mo, SQLite fait la jointure en 0,17 s et nos trois jobs tournent en moins d'une minute au total. Le rapport de 19,1 s contre 0,17 s est sans appel.</p>
+<p>MapReduce deviendrait pertinent dans trois cas : quand le jeu dépasse la mémoire d'une machine et qu'il faut le répartir, quand plusieurs équipes traitent le même stockage partagé et veulent le même code tourner partout, ou quand il faut la tolérance aux pannes sans l'écrire soi-même.</p>
+<p>Ce que notre mini-projet apporte de vrai, au-delà de la note : le même <code>mapper.py</code> et le même <code>reducer.py</code> tournent sur 2 ouvriers comme sur 200, la répartition des données est gérée par HDFS, et la reprise après panne est gratuite. C'est un modèle de programme robuste, pas un modèle rapide.</p>
+<hr>
+<h2>Partie 4 : Mini-projet</h2>
+<h3>Étape 1 : explorer et nettoyer les données</h3>
+<p>Le jeu vient de data.gouv.fr, producteur ONISR, jeu <code>53698f4ca3a729239d2036df</code>. Nous avons pris 2019, 2020 et 2021, conformément à la consigne de ne pas descendre avant 2019 (le recensement des blessés hospitalisés a changé en 2018, les chiffres ne sont pas comparables). Six fichiers CSV, 8,3 Mo au total.</p>
+<p>Trois problèmes ont été traités dans <code>scripts/02_preparer.py</code> :</p>
+<ol><li>1. <strong>Les colonnes changent d'une année à l'autre.</strong> Le fichier usagers de 2021 ajoute la colonne <code>id_usager</code>, ce qui décale <code>grav</code> de la position 5 à la position 6. Nous sélectionnons donc les colonnes <strong>par leur nom</strong> et non par leur position.</li><li>2. <strong>L'en-tête n'est que dans le premier bloc.</strong> Le mapper saute les lignes qui commencent par <code>Num_Acc;</code>, sinon la première tâche produirait une ligne fausse.</li><li>3. <strong><code>-1</code> signifie non renseigné.</strong> Nous gardons ces lignes et nous les comptons séparément avec les compteurs Streaming (<code>reporter:counter:Accidents,...</code> émis sur stderr). Les usagers dont <code>grav == -1</code> sont exclus du numérateur et du dénominateur du taux, car leur gravité est inconnue.</li></ol>
+<table><thead><tr><th></th><th>2019</th><th>2020</th><th>2021</th><th>Total</th></tr></thead><tbody><tr><td>Accidents (caractéristiques)</td><td>58 840</td><td>47 744</td><td>56 518</td><td>163 102</td></tr><tr><td>Usagers</td><td>132 977</td><td>105 295</td><td>129 248</td><td>367 520</td></tr><tr><td><code>lum = -1</code></td><td>0</td><td>5</td><td>0</td><td>5</td></tr><tr><td><code>atm = -1</code></td><td>1</td><td>12</td><td>8</td><td>21</td></tr><tr><td><code>grav = -1</code></td><td>0</td><td>0</td><td>60</td><td>60</td></tr></tbody></table>
+<p>Une ligne vide est rejetée par fichier. Les fichiers normalisés ont le format <code>Num_Acc;lum;atm;agg</code> et <code>Num_Acc;grav</code>.</p>
+<h3>Étape 2 : définir les clés et les valeurs</h3>
+<table><thead><tr><th>Job</th><th>Clé</th><th>Valeur en sortie du map</th><th>Sortie du reduce</th></tr></thead><tbody><tr><td>1 : jointure</td><td><code>Num_Acc</code></td><td><code>caracteristiques\t lum\t atm\t agg</code> ou <code>usager\t grav</code></td><td><code>Num_Acc\t lum\t agg\t atm\t grav</code></td></tr><tr><td>2 : lumière et agglomération</td><td><code>lum-agg</code></td><td><code>graves\t connus</code> (0 ou 1 chacun)</td><td><code>cle\t connus\t graves\t taux</code></td></tr><tr><td>3 : météo</td><td><code>atm</code></td><td><code>graves\t connus</code> (0 ou 1 chacun)</td><td><code>cle\t connus\t graves\t taux</code></td></tr></tbody></table>
+<p>Le taux est <code>tués + blessés hospitalisés</code> divisé par <code>usagers dont la gravité est connue</code>, en pourcentage à 2 décimales. Le job 1 n'a pas de combiner, les jobs 2 et 3 en ont un.</p>
+<h3>Étape 3 : programmer et tester sur un petit échantillon</h3>
+<p>Un échantillon de 10 % (848 Ko, 6 fichiers) est committé dans <code>data/echantillon/</code>, le jeu complet n'est jamais joint au dépôt. <code>scripts/03_test_local.sh</code> simule MapReduce dans un terminal avec <code>map | sort | python3</code>, sans Hadoop.</p>
+<p>Le test vérifie aussi les invariants : le nombre de lignes jointes doit être égal au nombre d'usagers, et les taux des jobs 2 et 3 doivent sommer aux mêmes totaux. Nous avons fait un test négatif en sabotant volontairement le mapper du job 3 : le script est sorti en erreur 1, puis nous avons restauré le fichier et il est repassé au vert. Un test qui ne peut pas échouer ne prouve rien.</p>
+<h3>Étape 4 : exécuter sur le jeu complet</h3>
+<p>Le cluster compte 5 conteneurs (namenode, worker1, worker2, resourcemanager, historyserver) avec <code>dfs.replication = 2</code>. <code>scripts/04_lancer_hadoop.sh</code> dépose les CSV dans HDFS puis lance les trois jobs :</p>
+<pre><code>mapred streaming \
+  -D mapreduce.job.name=job2_lum_agg_10pct \
+  -D mapreduce.job.reduces=2 \
+  -files /projets/accidents/job2_lum_agg/mapper.py,... \
+  -input /accidents/10pct/job1 \
+  -output /accidents/10pct/job2 \
+  -mapper &quot;python3 mapper.py&quot; \
+  -combiner &quot;python3 combiner.py&quot; \
+  -reducer &quot;python3 reducer.py&quot;</code></pre>
+<h3>Étape 5 : vérifier, interpréter, répondre</h3>
+<p><strong>Vérifications.</strong> Trois vérifications indépendantes, toutes au résultat identique :</p>
+<table><thead><tr><th>Vérification</th><th>Résultat</th></tr></thead><tbody><tr><td>Hadoop contre le programme séquentiel (échantillon 10 %)</td><td>job 1 : 36 304 lignes identiques, job 2 : 10 lignes, job 3 : 9 lignes</td></tr><tr><td>Hadoop contre SQLite (jeu complet)</td><td>367 520 lignes identiques</td></tr><tr><td>Jointure reduce-side contre map-side (jeu complet)</td><td>367 520 lignes identiques</td></tr></tbody></table>
+<p><strong>Mesures.</strong> Trois tailles de données, plus la comparaison avec et sans combiner (<code>scripts/06_mesures.sh</code>, compteurs lus dans l'historique des jobs).</p>
+<table><thead><tr><th>Job</th><th>Taille</th><th>Combiner</th><th>Temps</th><th>Enregistrements sortants du map</th><th>Entrées du reduce</th><th>Octets de shuffle</th></tr></thead><tbody><tr><td>1 jointure</td><td>10 %</td><td>oui</td><td>15,9 s</td><td>52 454</td><td>52 454</td><td>1 485 076</td></tr><tr><td>2 lumière</td><td>10 %</td><td>oui</td><td>16,9 s</td><td>36 296</td><td>20</td><td>300</td></tr><tr><td>3 météo</td><td>10 %</td><td>oui</td><td>16,0 s</td><td>36 296</td><td>18</td><td>231</td></tr><tr><td>1 jointure</td><td>50 %</td><td>oui</td><td>17,0 s</td><td>265 644</td><td>265 644</td><td>7 519 175</td></tr><tr><td>2 lumière</td><td>50 %</td><td>oui</td><td>18,0 s</td><td>183 929</td><td>21</td><td>341</td></tr><tr><td>3 météo</td><td>50 %</td><td>oui</td><td>16,9 s</td><td>183 929</td><td>20</td><td>274</td></tr><tr><td>1 jointure</td><td>100 %</td><td>oui</td><td>19,1 s</td><td>530 622</td><td>530 622</td><td>15 018 514</td></tr><tr><td>2 lumière</td><td>100 %</td><td>oui</td><td>18,1 s</td><td>367 460</td><td>22</td><td>363</td></tr><tr><td>3 météo</td><td>100 %</td><td>oui</td><td>19,0 s</td><td>367 460</td><td>20</td><td>286</td></tr><tr><td>2 lumière</td><td>10 %</td><td><strong>non</strong></td><td>13,9 s</td><td>36 296</td><td>36 296</td><td><strong>362 984</strong></td></tr></tbody></table>
+<p>La dernière ligne est la mesure avec et sans combiner. Le nombre d'entrées du reduce passe de 36 296 à 20 parce que chaque mapper n'envoie plus qu'un total par clé.</p>
+<p><strong>Résultats du job 2</strong> (taux d'usagers gravement touchés, jeu complet) :</p>
+<table><thead><tr><th>Lumière</th><th>Hors agglomération</th><th>En agglomération</th></tr></thead><tbody><tr><td>Plein jour</td><td>91 497 usagers, <strong>25,12 %</strong></td><td>157 183 usagers, <strong>12,35 %</strong></td></tr><tr><td>Crépuscule ou aube</td><td>9 580 usagers, <strong>28,29 %</strong></td><td>14 000 usagers, <strong>14,42 %</strong></td></tr><tr><td>Nuit sans éclairage public</td><td>30 245 usagers, <strong>29,86 %</strong></td><td>5 539 usagers, <strong>25,73 %</strong></td></tr><tr><td>Nuit, éclairage non allumé</td><td>1 266 usagers, 17,77 %</td><td>1 912 usagers, 19,61 %</td></tr><tr><td>Nuit, éclairage allumé</td><td>5 457 usagers, 16,86 %</td><td>50 775 usagers, 14,02 %</td></tr><tr><td>Non renseigné</td><td>6 usagers, 0,00 %</td><td>0</td></tr></tbody></table>
+<p><strong>Résultats du job 3</strong> (même taux selon la météo) :</p>
+<table><thead><tr><th>Conditions atmosphériques</th><th>Usagers</th><th>Taux grave</th></tr></thead><tbody><tr><td>Normale</td><td>291 228</td><td>18,07 %</td></tr><tr><td>Pluie légère</td><td>40 889</td><td>15,21 %</td></tr><tr><td>Pluie forte</td><td>8 277</td><td>18,63 %</td></tr><tr><td>Neige ou grêle</td><td>1 592</td><td>18,53 %</td></tr><tr><td>Brouillard ou fumée</td><td>2 175</td><td><strong>29,15 %</strong></td></tr><tr><td>Vent fort ou tempête</td><td>1 009</td><td><strong>32,41 %</strong></td></tr><tr><td>Temps éblouissant</td><td>6 491</td><td><strong>25,70 %</strong></td></tr><tr><td>Temps couvert</td><td>14 047</td><td>17,48 %</td></tr><tr><td>Autre</td><td>1 720</td><td>25,64 %</td></tr><tr><td>Non renseigné</td><td>32</td><td>12,50 %</td></tr></tbody></table>
+<p>Au total, 66 223 usagers sur 367 460 sont gravement touchés, soit 18,02 %. Les deux jobs donnent exactement les mêmes totaux, ce qui est un contrôle croisé supplémentaire.</p>
+<p><img src="../results/graphes/taux_lum_agg.png" alt="Taux selon la lumière et l&#x27;agglomération"></p>
+<p><img src="../results/graphes/taux_atm.png" alt="Taux selon les conditions atmosphériques"></p>
+<p><strong>Réponse à la problématique.</strong> Les accidents sont les plus graves la nuit sans éclairage public, avec 29,86 % d'usagers graves hors agglomération et 25,73 % en agglomération, contre 18,02 % en moyenne. Côté météo, le vent fort atteint 32,41 % et le brouillard 29,15 %, très au-dessus des 18,07 % des conditions normales.</p>
+<p>La gravité change bien selon l'agglomération : hors agglomération est systématiquement plus grave qu'en agglomération dans quatre cas de lumière sur cinq. L'écart est le plus fort au crépuscule (28,29 % contre 14,42 %, soit 13,87 points) et en plein jour (25,12 % contre 12,35 %, soit 12,77 points). Seule exception : nuit avec éclairage non allumé (17,77 % contre 19,61 %), mais ce groupe ne compte que 1 266 et 1 912 usagers, l'écart n'est pas significatif.</p>
+<p>Deux réserves à annoncer. D'abord, nous comptons des usagers et non des accidents : 163 102 accidents ont produit 367 520 usagers, et un accident avec cinq blessés pèse cinq fois dans le taux. Ensuite, les petits groupes sont peu fiables : le vent fort ne porte que 1 009 usagers sur 367 460, soit 0,27 % du total, il faudrait un intervalle de confiance pour conclure.</p>
+<hr>
+<h2>Sources</h2>
+<ul><li>Bases de données annuelles des accidents corporels de la circulation routière, ONISR, data.gouv.fr : <a href="https://www.data.gouv.fr/fr/datasets/53698f4ca3a729239d2036df/">https://www.data.gouv.fr/fr/datasets/53698f4ca3a729239d2036df/</a></li><li>Description des bases de données annuelles (dictionnaire des colonnes <code>lum</code>, <code>atm</code>, <code>agg</code>, <code>grav</code>), ONISR, data.gouv.fr</li><li>Sujet de l'activité « Mini-projets MapReduce », module M204, OFPPT / CMC-RSK</li><li>Guide du module : <code>guide-hadoop.pdf</code> et <code>hadoop-docker.zip</code> (cluster Docker de base)</li><li>Documentation Apache Hadoop 3.5.0 (HDFS, YARN, Hadoop Streaming)</li></ul>
+<h2>Contribution de chaque membre</h2>
+<table><thead><tr><th>Membre</th><th>Contribution</th></tr></thead><tbody><tr><td>Mohammed Mehdi Beniich</td><td>Exploration et nettoyage des données, script de préparation ONISR, table de statistiques</td></tr><tr><td>Mohammed Abdlkodoss Sabouh</td><td>Conception des clés et des valeurs, job 1 (jointure reduce-side)</td></tr><tr><td>Wiame Habach</td><td>Jobs 2 et 3 (taux), intégration du combiner</td></tr><tr><td>Nouaman Oubah</td><td>Exécution sur le cluster Hadoop, mesures et compteurs de shuffle, test de panne</td></tr><tr><td>Ali Bouyakhsass</td><td>Vérification séquentielle et SQLite, extension map-side, rapport et présentation</td></tr></tbody></table>
+<h2>Aide d'Internet et de l'IA</h2>
+<p>Conformément à la consigne du sujet, nous signalons l'aide apportée par Internet et par une intelligence artificielle. Un assistant de programmation (OpenCode) a aidé à écrire le code et ce rapport, et des ressources en ligne ont servi de référence : la documentation Apache Hadoop, le jeu ONISR sur data.gouv.fr et le guide du module.</p>
+<p>Toutes les mesures, les exécutions, les vérifications et le test de panne présentés ici ont été réalisés sur notre propre cluster Docker. Les chiffres du rapport proviennent de nos exécutions et sont rejouables avec les scripts du dépôt (<code>scripts/04_lancer_hadoop.sh</code>, <code>05_verifier.sh</code>, <code>06_mesures.sh</code>, <code>10_comparer_sql.sh</code>, <code>13_test_panne.sh</code>).</p></body></html>
