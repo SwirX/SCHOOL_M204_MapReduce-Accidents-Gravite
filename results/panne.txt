@@ -1,0 +1,43 @@
+Test de panne : arret de worker1 (DataNode + NodeManager)
+worker1 arrete le 2026-12-28T16:55:01.386527297Z
+
+=== 1. Etat initial ===
+
+/accidents/plein/entree/usagers-2019.csv 1994668 bytes, replicated: replication=2, 1 block(s):  OK
+
+=== 2. Detection de la panne par le namenode ===
+namenode declare 1 seul datanode apres timeout (toujours 2)s d'attente
+soit 2097 s apres l'arret reel du conteneur
+Live datanodes (2):
+
+=== 3. Etat des blocs apres detection ===
+
+/accidents/plein/entree/usagers-2019.csv 1994668 bytes, replicated: replication=2, 1 block(s):  OK
+
+
+The filesystem under path '/accidents/plein/entree' is HEALTHY
+
+=== 4. Lecture du fichier apres detection, 5 fois ===
+  lecture 1 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  lecture 2 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  lecture 3 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  lecture 4 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  lecture 5 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  reference : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+
+=== 5. Un job complet avec un seul ouvrier ===
+temps : 18 s (19,1 s avec 2 ouvriers)
+lignes jointes : 367520 (367 520 attendues)
+
+=== 6. Remise en service de worker1 ===
+2 datanodes de retour apres 1s
+
+/accidents/plein/entree/usagers-2019.csv 1994668 bytes, replicated: replication=2, 1 block(s):  OK
+
+=== 7. Controle apres recuperation, 5 fois ===
+  lecture 1 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  lecture 2 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  lecture 3 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  lecture 4 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  lecture 5 : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0
+  reference : 132978 lignes, md5=6040ac0617b00ece9cb7c727c165d8c0

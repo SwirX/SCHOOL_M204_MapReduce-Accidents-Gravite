@@ -75,37 +75,37 @@ def construire_trace(dossier):
         "",
     ]
 
-    lignes += section("Étape 1 — Découpage (splits)", entree,
+    lignes += section("Étape 1 : Découpage (splits)", entree,
                       "Les fichiers sont découpés en blocs ; chaque mapper lit un bloc entier. "
                       "Les lignes d'en-tête sont sautées par le mapper.")
 
     paires_job1 = executer("job1_jointure/mapper.py", "".join(entree))
-    lignes += section("Étape 2 — Map (job 1)", paires_job1,
+    lignes += section("Étape 2 : Map (job 1)", paires_job1,
                       "Chaque ligne devient une paire (clé = Num_Acc, valeur = origine + champs). "
                       "Le mapper ne joint encore rien.")
 
     paires_triees = trier(paires_job1)
-    lignes += section("Étape 3 — Shuffle & sort", paires_triees,
+    lignes += section("Étape 3 : Shuffle & sort", paires_triees,
                       "Hadoop trie toutes les paires par clé : les éléments d'un même accident "
                       "se retrouvent contigus, prêts pour le reducer.")
 
     jointes = executer("job1_jointure/reducer.py", paires_triees)
-    lignes += section("Étape 4 — Reduce (job 1) : la jointure", jointes,
+    lignes += section("Étape 4 : Reduce (job 1) : la jointure", jointes,
                       "Le reducer accumule la ligne caractéristiques et les lignes usagers du "
                       "groupe, puis écrit une ligne jointe par usager.")
 
     paires_job2 = executer("job2_lum_agg/mapper.py", jointes)
-    lignes += section("Étape 5 — Map (job 2)", paires_job2,
+    lignes += section("Étape 5 : Map (job 2)", paires_job2,
                       "Clé = couple (lum, agg) ; valeur = (1 si gravement touché, 1 usager de "
                       "gravité connue).")
 
     combines = executer("job2_lum_agg/combiner.py", trier(paires_job2))
-    lignes += section("Étape 6 — Combiner (job 2)", combines,
+    lignes += section("Étape 6 : Combiner (job 2)", combines,
                       "Le combiner regroupe déjà sur l'ouvrier : moins de paires traversent le "
                       "réseau. La somme de sommes partielles reste exacte.")
 
     reduites = executer("job2_lum_agg/reducer.py", trier(combines))
-    lignes += section("Étape 7 — Reduce (job 2) : les taux", reduites,
+    lignes += section("Étape 7 : Reduce (job 2) : les taux", reduites,
                       "Le reducer final additionne les totaux et calcule le taux en pourcentage "
                       "(`graves / connus × 100`).")
 

@@ -2,7 +2,7 @@
 
 Entrée : 4 accidents (fichier caractéristiques) et leurs usagers, extraits de `data/propres/10pct`.
 
-### Étape 1 — Découpage (splits)
+### Étape 1 : Découpage (splits)
 
 ```
 Num_Acc;lum;atm;agg
@@ -23,7 +23,7 @@ Num_Acc;grav
 
 Les fichiers sont découpés en blocs ; chaque mapper lit un bloc entier. Les lignes d'en-tête sont sautées par le mapper.
 
-### Étape 2 — Map (job 1)
+### Étape 2 : Map (job 1)
 
 ```
 201900000015	caracteristiques	1	1	2
@@ -42,7 +42,7 @@ Les fichiers sont découpés en blocs ; chaque mapper lit un bloc entier. Les li
 
 Chaque ligne devient une paire (clé = Num_Acc, valeur = origine + champs). Le mapper ne joint encore rien.
 
-### Étape 3 — Shuffle & sort
+### Étape 3 : Shuffle & sort
 
 ```
 201900000015	caracteristiques	1	1	2
@@ -61,7 +61,7 @@ Chaque ligne devient une paire (clé = Num_Acc, valeur = origine + champs). Le m
 
 Hadoop trie toutes les paires par clé : les éléments d'un même accident se retrouvent contigus, prêts pour le reducer.
 
-### Étape 4 — Reduce (job 1) : la jointure
+### Étape 4 : Reduce (job 1) : la jointure
 
 ```
 201900000015	1	2	1	1
@@ -76,7 +76,7 @@ Hadoop trie toutes les paires par clé : les éléments d'un même accident se r
 
 Le reducer accumule la ligne caractéristiques et les lignes usagers du groupe, puis écrit une ligne jointe par usager.
 
-### Étape 5 — Map (job 2)
+### Étape 5 : Map (job 2)
 
 ```
 1-2	0	1
@@ -91,7 +91,7 @@ Le reducer accumule la ligne caractéristiques et les lignes usagers du groupe, 
 
 Clé = couple (lum, agg) ; valeur = (1 si gravement touché, 1 usager de gravité connue).
 
-### Étape 6 — Combiner (job 2)
+### Étape 6 : Combiner (job 2)
 
 ```
 1-2	0	2
@@ -101,7 +101,7 @@ Clé = couple (lum, agg) ; valeur = (1 si gravement touché, 1 usager de gravit�
 
 Le combiner regroupe déjà sur l'ouvrier : moins de paires traversent le réseau. La somme de sommes partielles reste exacte.
 
-### Étape 7 — Reduce (job 2) : les taux
+### Étape 7 : Reduce (job 2) : les taux
 
 ```
 1-2	2	0	0.00
