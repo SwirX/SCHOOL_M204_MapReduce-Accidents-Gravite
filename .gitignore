@@ -10,10 +10,15 @@ __pycache__/
 data/brut/
 data/propres/
 
+# Sorties reproductibles des jobs (les tableaux du rapport sont dans results/)
+results/hadoop/*.csv
+results/hadoop/**/*.csv
+results/sequentiel/
+results/local/
+
 # Journaux d'exécution
 *.log
 logs/
-results/local/
 
 # Réspect du guide du module : rien de système
 .DS_Store

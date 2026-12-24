@@ -1,0 +1,9 @@
+Deleted /accidents/10pct/job1
+Deleted /accidents/10pct/job2
+Deleted /accidents/10pct/job3
+packageJobJar: [] [/opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar] /tmp/streamjob2535553097880807067.jar tmpDir=null
+2026-12-28 15:15:17 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.27.0.3:8032
+2026-12-28 15:15:17 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.27.0.3:8032
+2026-12-28 15:15:17 INFO  JobResourceUploader:907 - Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/hadoop/.staging/job_1798467067542_0016
+2026-12-28 15:15:17 INFO  JobSubmitter:261 - Cleaning up the staging area /tmp/hadoop-yarn/staging/hadoop/.staging/job_1798467067542_0016
+2026-12-28 15:15:17 ERROR StreamJob:1041 - Error Launching job : Input path does not exist: hdfs://namenode:8020/accidents/10pct/job1
